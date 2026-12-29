@@ -9,9 +9,14 @@ name: Outrider daily (branch-mode, drafter)
 # model=glm-5.3
 
 on:
-  # schedule:  # PAUSED 2026-11-06 (fleet paused; dispatch via remyxai outrider trigger)
-    # - cron: '0 6 * * *'
-  workflow_dispatch: {}
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      client-ref:
+        description: 'Optional caller correlation ID for a manually dispatched drafter run; echoed to the execution receipt (cron runs carry none).'
+        required: false
+        default: ''
 
 concurrency:
   # Deliberately static, unlike outrider.yml's per-target group:
@@ -56,3 +61,15 @@ jobs:
           rate-limit-days: '0'
           # Agent budget; kept under the job wall so the push always lands.
           agent-timeout: '3600'
+          client-ref: ${{ inputs.client-ref }}
+
+      - name: Upload execution receipt
+        # Same contract as the single-tier workflow: durable execution
+        # evidence for drafter runs (always runs; pre-receipt action refs
+        # no-op the upload).
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outrider-execution-receipt
+          path: ${{ runner.temp }}/outrider-receipt.json
+          if-no-files-found: ignore
