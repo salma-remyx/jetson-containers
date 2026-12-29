@@ -68,6 +68,10 @@ on:
         description: 'pr (default) opens a PR/Issue; branch produces a fork branch without opening one.'
         required: false
         default: ''
+      client-ref:
+        description: 'Optional caller correlation ID, echoed verbatim to the client_ref output and the execution receipt. The dispatch API returns no run ID, so a controller that dispatches then polls can select a stale run; passing a unique ref makes the request→run→branch binding explicit.'
+        required: false
+        default: ''
       start-from-ref:
         description: 'Warm-start the session on an existing draft branch.'
         required: false
@@ -173,8 +177,23 @@ jobs:
           mode: ${{ inputs.mode }}
           pin-arxiv: ${{ inputs.pin-arxiv }}
           publish: ${{ inputs.publish }}
+          client-ref: ${{ inputs.client-ref }}
           start-from-ref: ${{ inputs.start-from-ref }}
           lead-content: ${{ inputs.lead-content }}
           staged-synthesis: ${{ inputs.staged-synthesis }}
           test-integration-policy: ${{ inputs.test-integration-policy }}
           fidelity-policy: ${{ inputs.fidelity-policy }}
+
+      - name: Upload execution receipt
+        # Durable execution evidence, matching the canonical outrider.yml at
+        # the pinned action ref: status, branch, base/head commits,
+        # client_ref, cost, tests_executed, gate denials, scope-review
+        # flags. Always runs so failures carry their own receipts. The
+        # action writes it outside the repo clone, so it survives bundle
+        # scrubbing; if-no-files-found lets pre-receipt action refs run.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outrider-execution-receipt
+          path: ${{ runner.temp }}/outrider-receipt.json
+          if-no-files-found: ignore
