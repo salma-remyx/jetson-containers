@@ -167,3 +167,11 @@ This may be caused by corrupted caches. Docker caches both image results and bui
 ## Citation
 
 Please see [CITATION.cff](CITATION.cff) for citation information.
+
+## Agile-Quant
+
+[`Agile-Quant`](/packages/llm/agile-quant) — activation-guided W4 mixed-precision quantization for Llama-family LLMs on Jetson (Orin), adapted from *Agile-Quant: Activation-Guided Quantization for Faster Inference of LLMs on the Edge* (AAAI 2024). Added alongside [`AWQ`](packages/llm/awq) and [`gptqmodel`](packages/llm/gptqmodel):
+
+```bash
+jetson-containers build agile-quant
+```
